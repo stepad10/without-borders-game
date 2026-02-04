@@ -300,6 +300,9 @@ export function reducer(state: GameStore, action: GameAction): Partial<GameStore
         case "ENTER_SETUP":
             return { ...state, phase: "SETUP" };
 
+        case "ENTER_LOBBY":
+            return { ...state, phase: "LOBBY" }; // Payload (room code) is handled by onlineSessionStore
+
         case "UPDATE_SETTINGS":
             return {
                 ...state,

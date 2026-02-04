@@ -4,6 +4,7 @@ export type CountryId = string;
 export type RoundPhase =
     | "MENU" // Top level menu
     | "SETUP" // Initial setup screen
+    | "LOBBY" // Online Lobby
     | "DEALING"
     | "TRAVEL_PLANNING"
     | "EVALUATION"
@@ -60,6 +61,7 @@ export interface GameState {
 // Discriminated Union for Actions - Reducer Pattern ready
 export type GameAction =
     | { type: "ENTER_SETUP" }
+    | { type: "ENTER_LOBBY"; payload: string }
     | { type: "START_GAME"; payload: { playerIds: string[] } }
     | { type: "DEAL_ROUND"; payload: { round: number } } // Handles shuffling if needed, drawing 7+1 cards
     | { type: "PLACE_TOKEN"; payload: { playerId: PlayerId; countryId: CountryId | "SPACE_40" } }
