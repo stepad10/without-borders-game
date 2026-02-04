@@ -1,39 +1,47 @@
 import { FirebaseService, RoomData } from "./firebase";
-import { syncState, dispatch, gameStore } from "../store/gameStore";
+import { syncState, applyAction, gameStore } from "../store/gameStore";
 import { onlineSession, joinSession } from "../store/onlineSessionStore";
 import { GameAction } from "../types/game";
 import { GameStore, INITIAL_STATE } from "../store/state";
 
 export const OnlineGameService = {
     async createRoom(hostName: string): Promise<string> {
-        const roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
-        const roomId = roomCode; // Simple mapping for now
+        try {
+            console.log("[Service] Starting Room Creation...");
+            const roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
+            const roomId = roomCode; // Simple mapping for now
 
-        const playerId = "host-" + Date.now();
+            const playerId = "host-" + Date.now();
 
-        // Initial Game State
-        const initialState: GameStore = {
-            ...INITIAL_STATE,
-            dispatch: () => {},
-            // Override initial state with host specific config if needed
-        };
+            // Initial Game State
+            // IMPORTANT: Exclude 'dispatch' or any functions, as Firebase only accepts JSON.
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { dispatch: _, ...serializableState } = {
+                ...INITIAL_STATE,
+                // Override initial state with host specific config if needed
+            } as GameStore;
 
-        const roomData: RoomData = {
-            hostId: playerId,
-            created: Date.now(),
-            state: initialState,
-            players: {
-                [playerId]: { name: hostName, isHost: true },
-            },
-        };
+            const roomData: RoomData = {
+                hostId: playerId,
+                created: Date.now(),
+                state: serializableState,
+                players: {
+                    [playerId]: { name: hostName, isHost: true },
+                },
+            };
 
-        await FirebaseService.createRoom(roomId, roomData);
+            await FirebaseService.createRoom(roomId, roomData);
+            console.log("[Service] Room Created:", roomId);
 
-        // Join locally
-        this.subscribeToRoom(roomId);
-        joinSession(roomId, playerId, true);
+            // Join locally
+            this.subscribeToRoom(roomId);
+            joinSession(roomId, playerId, true);
 
-        return roomId;
+            return roomId;
+        } catch (error) {
+            console.error("Failed to create room:", error);
+            throw error;
+        }
     },
 
     async joinRoom(roomId: string, playerName: string): Promise<boolean> {
@@ -74,7 +82,8 @@ export const OnlineGameService = {
 
         // Host Action: Apply directly & Update DB
         if (onlineSession.isHost) {
-            dispatch(action);
+            // Apply locally without triggering recursion or network check
+            applyAction(action);
             await this.syncHostState();
         } else {
             // Client Action: Push to 'actions' queue
@@ -89,7 +98,12 @@ export const OnlineGameService = {
     // Host only: Sync current store state to Firebase
     async syncHostState() {
         if (!onlineSession.roomId || !onlineSession.isHost) return;
-        await FirebaseService.updateState(onlineSession.roomId, gameStore);
+
+        // Exclude dispatch function
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { dispatch: _, ...serializableState } = gameStore;
+
+        await FirebaseService.updateState(onlineSession.roomId, serializableState);
     },
 
     // Host only: Listen for client actions
@@ -100,8 +114,9 @@ export const OnlineGameService = {
             // Process actions
             Object.entries(actionsData).forEach(([key, actionWrapper]) => {
                 // Execute action locally (which updates gameStore)
-                // We trust the structure from Firebase matches GameAction
-                dispatch(actionWrapper as GameAction);
+                // Use applyAction to prevent recursion
+                const action = actionWrapper as GameAction;
+                applyAction(action);
 
                 // Remove from queue
                 FirebaseService.removeAction(roomId, key);

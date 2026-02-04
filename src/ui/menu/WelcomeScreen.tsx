@@ -19,10 +19,17 @@ export function WelcomeScreen() {
 
     const handleCreateRoom = async () => {
         setIsHosting(true);
-        const code = await OnlineGameService.createRoom(hostName() || "Host");
-        console.log("Room Created:", code);
-        // Dispatch is handled inside service or we might need to manually trigger lobby
-        dispatch({ type: "ENTER_LOBBY", payload: code });
+        try {
+            const code = await OnlineGameService.createRoom(hostName() || "Host");
+            console.log("Room Created:", code);
+            // Dispatch is handled inside service or we might need to manually trigger lobby
+            dispatch({ type: "ENTER_LOBBY", payload: code });
+        } catch (error) {
+            alert("Failed to create room. check console.");
+            console.error(error);
+        } finally {
+            setIsHosting(false);
+        }
     };
 
     const handleJoinRoom = async () => {

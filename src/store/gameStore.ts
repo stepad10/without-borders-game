@@ -17,11 +17,16 @@ import { OnlineGameService } from "../services/onlineGameService";
 import { onlineSession } from "./onlineSessionStore";
 
 // Dispatch function
+// Internal helper to apply action locally without network side effects or recursion checks
+export const applyAction = (action: GameAction) => {
+    setGameStore((state) => reducer(state, action));
+};
+
 export const dispatch = (action: GameAction) => {
     if (onlineSession.isOnline) {
         OnlineGameService.sendAction(action);
     } else {
-        setGameStore((state) => reducer(state, action));
+        applyAction(action);
     }
 };
 
