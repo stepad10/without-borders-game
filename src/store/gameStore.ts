@@ -13,11 +13,16 @@ export const [gameStore, setGameStore] = createStore<GameStore>({
     dispatch: (action: GameAction) => dispatch(action),
 });
 
+import { OnlineGameService } from "../services/onlineGameService";
+import { onlineSession } from "./onlineSessionStore";
+
 // Dispatch function
 export const dispatch = (action: GameAction) => {
-    // Intercept for Online Play: If we are a Client, we send action to host instead of reducing locally
-    // (This logic will be hooked up in the Service later)
-    setGameStore((state) => reducer(state, action));
+    if (onlineSession.isOnline) {
+        OnlineGameService.sendAction(action);
+    } else {
+        setGameStore((state) => reducer(state, action));
+    }
 };
 
 // Helper: Force sync state (for Online Play)
