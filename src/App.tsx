@@ -1,6 +1,5 @@
 import GeoMap from "./ui/map/GeoMap";
-import { PlayerPanel } from "./ui/game/PlayerPanel";
-import { CardOffer } from "./ui/game/CardOffer";
+
 import { GameSidebar } from "./ui/game/GameSidebar";
 import { gameStore } from "./store/gameStore";
 import { GameEndView } from "./ui/game/GameEndView";
@@ -31,15 +30,6 @@ function App() {
                 {/* Main Content Area - Shifted by Sidebar Width */}
                 <main class="relative h-screen w-full pl-[300px]">
                     <GeoMap />
-
-                    {/* UI Overlay Layer - Pass events through where needed */}
-                    <div class="pointer-events-none absolute inset-0 z-40">
-                        {/* Re-enable pointer events for interactive UI elements */}
-                        <div class="pointer-events-auto">
-                            <CardOffer />
-                            <PlayerPanel />
-                        </div>
-                    </div>
 
                     <Show when={gameStore.phase === "GAME_END"}>
                         <GameEndView />

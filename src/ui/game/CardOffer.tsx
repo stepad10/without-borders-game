@@ -15,19 +15,19 @@ export function CardOffer() {
             {/* Start / Destination Center Cards */}
             <div class="flex gap-8 pointer-events-auto">
                 <Show when={gameStore.startingCountry}>
-                    <Card class="border-2 border-green-500 bg-white shadow-md">
+                    <Card class="border border-green-500/50 bg-slate-900/90 shadow-lg backdrop-blur-md">
                         <CardContent class="p-3 text-center">
-                            <div class="text-[0.65rem] uppercase tracking-wider text-muted-foreground">Start</div>
-                            <div class="text-lg font-bold text-green-700 leading-tight">{getName(gameStore.startingCountry)}</div>
+                            <div class="text-[0.65rem] uppercase tracking-wider text-slate-400">Start</div>
+                            <div class="text-lg font-bold text-green-400 leading-tight drop-shadow-sm">{getName(gameStore.startingCountry)}</div>
                         </CardContent>
                     </Card>
                 </Show>
 
                 <Show when={gameStore.destinationCountry}>
-                    <Card class="border-2 border-red-500 bg-white shadow-md">
+                    <Card class="border border-red-500/50 bg-slate-900/90 shadow-lg backdrop-blur-md">
                         <CardContent class="p-3 text-center">
-                            <div class="text-[0.65rem] uppercase tracking-wider text-muted-foreground">Destination</div>
-                            <div class="text-lg font-bold text-red-700 leading-tight">{getName(gameStore.destinationCountry)}</div>
+                            <div class="text-[0.65rem] uppercase tracking-wider text-slate-400">Destination</div>
+                            <div class="text-lg font-bold text-red-400 leading-tight drop-shadow-sm">{getName(gameStore.destinationCountry)}</div>
                         </CardContent>
                     </Card>
                 </Show>
@@ -35,7 +35,7 @@ export function CardOffer() {
 
             {/* Offer Bar */}
             <Show when={gameStore.offer.length > 0}>
-                <div class="flex gap-2 rounded-xl bg-white/90 p-2 shadow-sm backdrop-blur-sm pointer-events-auto border border-white/20">
+                <div class="flex gap-2 rounded-xl bg-slate-950/80 p-2 shadow-2xl backdrop-blur-md pointer-events-auto border border-white/10">
                     <For each={offerItems()}>
                         {(countryId) => {
                             const isSpace40 = countryId === "SPACE_40";
@@ -62,19 +62,19 @@ export function CardOffer() {
                                 <Card
                                     onClick={handleCardClick}
                                     class={cn(
-                                        "flex min-w-[6rem] cursor-pointer flex-col items-center justify-between transition-all hover:scale-105 active:scale-95",
+                                        "flex min-w-[6rem] cursor-pointer flex-col items-center justify-between transition-all duration-200",
                                         isSelected()
-                                            ? "border-2 border-blue-500 bg-blue-50 shadow-md"
-                                            : "border border-slate-200 bg-white hover:border-slate-300",
-                                        !isClickable() && "cursor-default hover:scale-100 hover:border-slate-200",
+                                            ? "border border-blue-500/50 bg-blue-900/30 shadow-[0_0_10px_rgba(59,130,246,0.5)] scale-105"
+                                            : "border border-white/5 bg-slate-800/50 hover:bg-slate-700/80 hover:border-white/20 hover:scale-105",
+                                        !isClickable() && "cursor-default hover:scale-100 opacity-80",
                                     )}
                                 >
                                     <CardContent class="flex flex-col items-center gap-1 p-2">
-                                        <div class={cn("font-bold text-sm", isSelected() ? "text-blue-700" : "text-slate-700")}>
+                                        <div class={cn("font-bold text-sm", isSelected() ? "text-blue-300" : "text-slate-200")}>
                                             {isSpace40 ? "Space 40" : getName(countryId)}
                                         </div>
                                         <Show when={isSpace40}>
-                                            <div class="text-[0.6rem] text-muted-foreground">Pass (-40€)</div>
+                                            <div class="text-[0.6rem] text-slate-400">Pass (-40€)</div>
                                         </Show>
 
                                         {/* Player Tokens */}
