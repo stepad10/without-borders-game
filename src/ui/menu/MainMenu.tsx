@@ -21,8 +21,12 @@ export function MainMenu() {
     };
 
     const handleStart = () => {
-        const pIds = Array.from({ length: playerCount() }, (_, i) => `p${i + 1}`);
-        dispatch({ type: "START_GAME", payload: { playerIds: pIds } });
+        const players = Array.from({ length: playerCount() }, (_, i) => ({
+            id: `p${i + 1}`,
+            name: `Player ${i + 1}`,
+            isHost: i === 0,
+        }));
+        dispatch({ type: "START_GAME", payload: { players } });
     };
 
     const SettingRow = (props: { label: string; description: string; children: JSX.Element }) => (

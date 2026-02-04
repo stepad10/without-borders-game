@@ -48,6 +48,15 @@ export const FirebaseService = {
         await update(ref(db, `${DB_SCHEMA.ROOMS}/${roomId}/${DB_SCHEMA.PLAYERS}/${playerId}`), playerData);
     },
 
+    subscribeToPlayers(roomId: string, callback: (players: Record<string, { name: string; isHost: boolean }>) => void): () => void {
+        const playersRef = ref(db, `${DB_SCHEMA.ROOMS}/${roomId}/${DB_SCHEMA.PLAYERS}`);
+        const handler = onValue(playersRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) callback(data);
+        });
+        return () => off(playersRef, "value", handler);
+    },
+
     // Cleanup
     setupDisconnectCleanup(roomId: string): void {
         const roomRef = ref(db, `${DB_SCHEMA.ROOMS}/${roomId}`);

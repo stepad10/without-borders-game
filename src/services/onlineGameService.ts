@@ -1,6 +1,6 @@
 import { FirebaseService, RoomData } from "./firebase";
 import { syncState, applyAction, gameStore } from "../store/gameStore";
-import { onlineSession, joinSession } from "../store/onlineSessionStore";
+import { onlineSession, joinSession, updateConnectedPlayers } from "../store/onlineSessionStore";
 import { GameAction } from "../types/game";
 import { GameStore, INITIAL_STATE } from "../store/state";
 
@@ -64,14 +64,21 @@ export const OnlineGameService = {
     },
 
     unsubscribe: null as (() => void) | null,
+    unsubscribePlayers: null as (() => void) | null,
 
     subscribeToRoom(roomId: string) {
         if (this.unsubscribe) this.unsubscribe();
+        if (this.unsubscribePlayers) this.unsubscribePlayers();
 
         this.unsubscribe = FirebaseService.subscribeToState(roomId, (data) => {
             console.log("[Firebase] State Synced");
             // Validate and sync
             syncState(data as Partial<GameStore>);
+        });
+
+        this.unsubscribePlayers = FirebaseService.subscribeToPlayers(roomId, (players) => {
+            // Update connected players in session store
+            updateConnectedPlayers(players);
         });
 
         if (onlineSession.isHost) {

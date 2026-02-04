@@ -7,6 +7,7 @@ export interface OnlineSessionState {
     playerName: string;
     isHost: boolean;
     error: string | null;
+    connectedPlayers: Record<string, { name: string; isHost: boolean }>;
 }
 
 const INITIAL_STATE: OnlineSessionState = {
@@ -16,6 +17,7 @@ const INITIAL_STATE: OnlineSessionState = {
     playerName: "",
     isHost: false,
     error: null,
+    connectedPlayers: {},
 };
 
 export const [onlineSession, setOnlineSession] = createStore<OnlineSessionState>(INITIAL_STATE);
@@ -27,6 +29,7 @@ export const joinSession = (roomId: string, playerId: string, isHost: boolean) =
         playerId,
         isHost,
         error: null,
+        connectedPlayers: {},
     });
     // Persist for recovery
     localStorage.setItem("bh_online_room", roomId);
@@ -53,8 +56,13 @@ export const restoreSession = (): boolean => {
             playerId: p,
             isHost: h === "true",
             error: null,
+            connectedPlayers: {},
         });
         return true;
     }
     return false;
+};
+
+export const updateConnectedPlayers = (players: Record<string, { name: string; isHost: boolean }>) => {
+    setOnlineSession("connectedPlayers", players);
 };

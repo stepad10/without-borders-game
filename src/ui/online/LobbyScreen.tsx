@@ -8,11 +8,15 @@ import { createSignal, Show, For } from "solid-js";
 export function LobbyScreen() {
     const [copied, setCopied] = createSignal(false);
 
-    // Mock player list for MVP UI
-    const mockPlayers = [
-        { id: "1", name: onlineSession.playerName || "Host", isHost: true },
-        // Future: derived from onlineSession or gameStore.players
-    ];
+    // Derived list of players from the session store
+    const players = () => {
+        if (!onlineSession.connectedPlayers) return [];
+        return Object.entries(onlineSession.connectedPlayers).map(([id, p]) => ({
+            id,
+            name: p.name,
+            isHost: p.isHost,
+        }));
+    };
 
     const copyCode = () => {
         if (onlineSession.roomId) {
@@ -25,7 +29,12 @@ export function LobbyScreen() {
     const handleStartGame = () => {
         // Trigger game start (deal initial state)
         // Online Service will sync this to Firebase
-        dispatch({ type: "START_GAME", payload: { playerIds: mockPlayers.map((p) => p.id) } });
+        dispatch({
+            type: "START_GAME",
+            payload: {
+                players: players().map((p) => ({ id: p.id, name: p.name, isHost: p.isHost })),
+            },
+        });
     };
 
     return (
@@ -49,7 +58,7 @@ export function LobbyScreen() {
                     <div class="rounded-md border border-slate-800 bg-slate-950/50 p-4">
                         <h3 class="mb-3 text-sm font-semibold text-slate-400">Players</h3>
                         <div class="space-y-2">
-                            <For each={mockPlayers}>
+                            <For each={players()}>
                                 {(player) => (
                                     <div class="flex items-center justify-between rounded bg-slate-900 px-3 py-2 text-sm">
                                         <div class="flex items-center gap-2">

@@ -1,4 +1,5 @@
 import { createSignal, createMemo, Show, For } from "solid-js";
+import { onlineSession } from "../../store/onlineSessionStore";
 import { gameStore, dispatch } from "../../store/gameStore";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -64,29 +65,44 @@ export function GameSidebar() {
 
                     <div class="pt-2">
                         <Show when={gameStore.phase === "DEALING"}>
-                            <Button class="w-full" onClick={() => dispatch({ type: "DEAL_ROUND", payload: { round: gameStore.round } })}>
-                                Deal Round
-                            </Button>
+                            <Show
+                                when={!onlineSession.isOnline || onlineSession.isHost}
+                                fallback={<div class="text-sm text-center text-muted-foreground animate-pulse">Waiting for host to deal...</div>}
+                            >
+                                <Button class="w-full" onClick={() => dispatch({ type: "DEAL_ROUND", payload: { round: gameStore.round } })}>
+                                    Deal Round
+                                </Button>
+                            </Show>
                         </Show>
 
                         <Show when={gameStore.phase === "TRAVEL_PLANNING"}>
-                            <Button
-                                class="w-full"
-                                onClick={() => dispatch({ type: "RESOLVE_ROUND" })}
-                                disabled={!canResolve()}
-                                variant={canResolve() ? "default" : "secondary"}
+                            <Show
+                                when={!onlineSession.isOnline || onlineSession.isHost}
+                                fallback={<div class="text-sm text-center text-muted-foreground animate-pulse">Waiting for host to resolve...</div>}
                             >
-                                Finish Round & Evaluate
-                            </Button>
+                                <Button
+                                    class="w-full"
+                                    onClick={() => dispatch({ type: "RESOLVE_ROUND" })}
+                                    disabled={!canResolve()}
+                                    variant={canResolve() ? "default" : "secondary"}
+                                >
+                                    Finish Round & Evaluate
+                                </Button>
+                            </Show>
                         </Show>
 
                         <Show when={gameStore.phase === "ROUND_END"}>
-                            <Button
-                                class="w-full bg-amber-500 hover:bg-amber-600"
-                                onClick={() => dispatch({ type: "DEAL_ROUND", payload: { round: gameStore.round + 1 } })}
+                            <Show
+                                when={!onlineSession.isOnline || onlineSession.isHost}
+                                fallback={<div class="text-sm text-center text-muted-foreground animate-pulse">Waiting for host...</div>}
                             >
-                                Next Round
-                            </Button>
+                                <Button
+                                    class="w-full bg-amber-500 hover:bg-amber-600"
+                                    onClick={() => dispatch({ type: "DEAL_ROUND", payload: { round: gameStore.round + 1 } })}
+                                >
+                                    Next Round
+                                </Button>
+                            </Show>
                         </Show>
                     </div>
                 </div>

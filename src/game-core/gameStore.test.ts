@@ -108,7 +108,15 @@ describe("Game Store Logic", () => {
     });
 
     it("should start game correctly", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1", "p2"] } });
+        dispatch({
+            type: "START_GAME",
+            payload: {
+                players: [
+                    { id: "p1", name: "P1", isHost: true },
+                    { id: "p2", name: "P2", isHost: false },
+                ],
+            },
+        });
 
         const state = gameStore;
         expect(state.round).toBe(1);
@@ -119,7 +127,7 @@ describe("Game Store Logic", () => {
     });
 
     it("should deal round 1 correctly", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
 
         dispatch({ type: "DEAL_ROUND", payload: { round: 1 } });
 
@@ -131,7 +139,7 @@ describe("Game Store Logic", () => {
     });
 
     it("should deal round 5 correctly (Part 3)", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
 
         dispatch({ type: "DEAL_ROUND", payload: { round: 5 } });
 
@@ -143,7 +151,7 @@ describe("Game Store Logic", () => {
     it("should resolve round and calculate costs correctly", () => {
         // Setup: Round 1, Start=DE, User picks PL (neighbor). Cost: Border(10) + Neighbor(30) = 40.
         // Stack: No stacking.
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
 
         // Force state for deterministic test, ensuring we keep the players initialized by START_GAME
         setGameStore({
@@ -162,7 +170,7 @@ describe("Game Store Logic", () => {
     });
 
     it("should resolve round and clean up", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
         dispatch({ type: "DEAL_ROUND", payload: { round: 1 } });
 
         // Setup selection for p1 to allow resolution
@@ -187,7 +195,7 @@ describe("Game Store Logic", () => {
     });
 
     it("should handle logic for Rounds 5-6 (Start -> Selection -> Dest) scoring", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
 
         setGameStore({
             round: 5,
@@ -206,7 +214,7 @@ describe("Game Store Logic", () => {
     });
 
     it("should handle Round 7 logic (Inverted Scoring)", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
 
         setGameStore({
             ...gameStore,
@@ -277,7 +285,7 @@ describe("Coverage & Edge Cases", () => {
     });
 
     it("reducer: PLACE_TOKEN should toggle OFF if already selected (Line 270)", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
 
         // Select logic wrapper
         setGameStore({
@@ -305,7 +313,7 @@ describe("Coverage & Edge Cases", () => {
     });
 
     it("reducer: DEAL_ROUND 3 should add 200 money", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
         // Initial money 100
         expect(gameStore.players.p1.money).toBe(100);
 
@@ -315,7 +323,7 @@ describe("Coverage & Edge Cases", () => {
     });
 
     it("reducer: RESOLVE_ROUND should warn and no-op if players not ready", () => {
-        dispatch({ type: "START_GAME", payload: { playerIds: ["p1"] } });
+        dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
         dispatch({ type: "DEAL_ROUND", payload: { round: 1 } }); // requires 1 selection
 
         // We make NO selections

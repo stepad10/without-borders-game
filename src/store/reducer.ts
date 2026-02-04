@@ -15,31 +15,31 @@ const shuffle = <T>(array: T[]): T[] => {
 
 // --- Action Handlers ---
 
-function handleStartGame(state: GameStore, payload: { playerIds: string[] }): Partial<GameStore> {
+function handleStartGame(state: GameStore, payload: { players: { id: string; name: string; isHost: boolean }[] }): Partial<GameStore> {
     const mapGraph = state.settings.map === "europe" ? EUROPE_GRAPH : EUROPE_GRAPH;
     const allCountries = Object.keys(mapGraph) as CountryId[];
     const deck = shuffle(allCountries);
-    const playerIds = payload.playerIds;
+    const roomPlayers = payload.players;
 
     return {
         ...state,
         round: 1,
         phase: "DEALING",
 
-        players: playerIds.reduce(
-            (acc: Record<string, Player>, id: string, idx: number) => ({
+        players: roomPlayers.reduce(
+            (acc: Record<string, Player>, p, idx: number) => ({
                 ...acc,
-                [id]: {
-                    id,
-                    name: `Player ${idx + 1}`,
-                    color: ["#ef4444", "#3b82f6", "#22c55e", "#eab308"][idx % 4],
+                [p.id]: {
+                    id: p.id,
+                    name: p.name,
+                    color: ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#8b5cf6", "#ec4899"][idx % 6], // Extended colors
                     money: 100, // Part 1 (Rounds 1-2) Start Money
                     tokens: { remaining: 1, placed: false },
                 },
             }),
             {} as Record<string, Player>,
         ),
-        activePlayerId: playerIds[0], // Auto-select first player
+        activePlayerId: roomPlayers[0].id, // Auto-select first player
         placements: [],
         offer: [],
         startingCountry: null,
@@ -51,6 +51,7 @@ function handleStartGame(state: GameStore, payload: { playerIds: string[] }): Pa
 }
 
 function handleDealRound(state: GameStore, payload: { round: number }): Partial<GameStore> {
+    // ... (unchanged)
     const { round } = payload;
     let currentDeck = [...state.deck];
     let currentDiscard = [...state.discard];
@@ -124,20 +125,47 @@ function handleResolveRound(state: GameStore): Partial<GameStore> {
 
     // Scoring Logic
     const updatedPlayers = { ...state.players };
-    const selections = state.currentSelections;
+    const selections = { ...state.currentSelections }; // Clone to mutate with defaults
     const start = state.startingCountry;
     const dest = state.destinationCountry;
     const isFinale = state.round === 7;
 
-    // Validation: Ensure all players have correct number of selections
     const requiredSelections = state.round <= 2 ? 1 : 2;
+
+    // Auto-Select Defaults Logic
+    Object.keys(state.players).forEach((pid) => {
+        const playerSelections = selections[pid] || [];
+        if (playerSelections.length < requiredSelections) {
+            const needed = requiredSelections - playerSelections.length;
+            const newSelections = [...playerSelections];
+
+            // Prioritize "SPACE_40" (Take 40)
+            if (needed > 0 && !newSelections.includes("SPACE_40")) {
+                newSelections.push("SPACE_40");
+            }
+
+            // If still needed, fill with first available offer cards
+            let offerIndex = 0;
+            while (newSelections.length < requiredSelections && offerIndex < state.offer.length) {
+                const card = state.offer[offerIndex];
+                if (!newSelections.includes(card)) {
+                    newSelections.push(card);
+                }
+                offerIndex++;
+            }
+
+            selections[pid] = newSelections;
+        }
+    });
+
+    // Validation: Ensure all players have correct number of selections (should be true now)
     const allReady = Object.keys(state.players).every((pid) => {
-        const selections = state.currentSelections[pid] || [];
-        return selections.length === requiredSelections;
+        const s = selections[pid] || [];
+        return s.length === requiredSelections;
     });
 
     if (!allReady) {
-        console.warn("Attempted to resolve round without all players ready. Players:", Object.keys(state.players), "Selections:", state.currentSelections);
+        console.warn("Attempted to resolve round without all players ready even after auto-select.");
         return state; // No-op if not ready
     }
 

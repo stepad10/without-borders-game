@@ -62,7 +62,7 @@ export interface GameState {
 export type GameAction =
     | { type: "ENTER_SETUP" }
     | { type: "ENTER_LOBBY"; payload: string }
-    | { type: "START_GAME"; payload: { playerIds: string[] } }
+    | { type: "START_GAME"; payload: { players: { id: string; name: string; isHost: boolean }[] } }
     | { type: "DEAL_ROUND"; payload: { round: number } } // Handles shuffling if needed, drawing 7+1 cards
     | { type: "PLACE_TOKEN"; payload: { playerId: PlayerId; countryId: CountryId | "SPACE_40" } }
     | { type: "RESOLVE_ROUND" } // Triggers evaluation logic
