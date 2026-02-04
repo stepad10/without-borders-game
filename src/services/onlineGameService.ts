@@ -16,7 +16,7 @@ export const OnlineGameService = {
             // Initial Game State
             // IMPORTANT: Exclude 'dispatch' or any functions, as Firebase only accepts JSON.
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { dispatch: _, ...serializableState } = {
+            const { dispatch, ...serializableState } = {
                 ...INITIAL_STATE,
                 // Override initial state with host specific config if needed
             } as GameStore;
@@ -32,6 +32,9 @@ export const OnlineGameService = {
 
             await FirebaseService.createRoom(roomId, roomData);
             console.log("[Service] Room Created:", roomId);
+
+            // Set up cleanup on disconnect
+            FirebaseService.setupDisconnectCleanup(roomId);
 
             // Join locally
             this.subscribeToRoom(roomId);
