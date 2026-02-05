@@ -22,10 +22,8 @@ function GeoMap() {
             {/* UI Overlay Layer - Pass events through where needed */}
             <div class="pointer-events-none absolute inset-0 z-40">
                 {/* Re-enable pointer events for interactive UI elements */}
-                <div class="pointer-events-auto h-full w-full">
-                    <CardOffer />
-                    <PlayerPanel />
-                </div>
+                <CardOffer />
+                <PlayerPanel />
             </div>
 
             <Show
