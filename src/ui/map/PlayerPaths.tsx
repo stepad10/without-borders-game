@@ -92,7 +92,7 @@ export function PlayerPaths(props: PlayerPathsProps) {
                             stroke={line.color}
                             stroke-width={line.width}
                             stroke-linecap="round"
-                            class="player-path"
+                            class="transition-all duration-200"
                             style={{ opacity: line.opacity }}
                         />
                     )}

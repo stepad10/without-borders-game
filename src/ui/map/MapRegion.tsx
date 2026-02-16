@@ -99,7 +99,7 @@ export function MapRegion(props: MapRegionProps) {
             fill={currentStyle().fill}
             stroke={currentStyle().stroke}
             stroke-width={currentStyle().strokeWidth}
-            class="map-region"
+            class="outline-none transition-all duration-200"
         />
     );
 }

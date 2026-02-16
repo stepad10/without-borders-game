@@ -55,23 +55,19 @@ function GeoMap() {
                     </div>
                 }
             >
-                <div class="map-container relative h-full w-full">
+                <div class="relative h-full w-full overflow-hidden bg-[#f0f8ff]">
                     {/* Hover Tooltip */}
                     <Show when={hoveredCost() && gameStore.settings.showTravelCosts}>
-                        <div class="map-tooltip">
-                            <div class="map-tooltip-title">Cost: {hoveredCost()?.total} €</div>
-                            <div class="map-tooltip-subtitle">
+                        <div class="pointer-events-none absolute top-5 left-1/2 z-[110] mt-20 -translate-x-1/2 rounded bg-black/80 px-4 py-2 text-center text-white">
+                            <div class="text-lg font-bold">Cost: {hoveredCost()?.total} €</div>
+                            <div class="text-sm opacity-80">
                                 {(hoveredCost()?.breakdown.borders || 0) / 10} Borders |{" "}
                                 {(hoveredCost()?.breakdown.neighbors || 0) > 0 ? "Neighbor Penalty" : "No Neighbors"}
                             </div>
                         </div>
                     </Show>
 
-                    <ComposableMap
-                        projection="geoMercator"
-                        projectionConfig={{ scale: 700, center: createCoordinates(15, 50) }}
-                        style={{ width: "100%", height: "100%" }}
-                    >
+                    <ComposableMap projection="geoMercator" projectionConfig={{ scale: 700, center: createCoordinates(15, 50) }} class="w-full h-full">
                         <ZoomableGroup center={createCoordinates(15, 50)} zoom={1} minZoom={0.5} maxZoom={4}>
                             <Geographies geography={geoUrl}>
                                 {({ geographies }) => (

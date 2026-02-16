@@ -59,7 +59,7 @@ export function SeaRoutes(props: SeaRoutesProps) {
         <g>
             <For each={routes()}>
                 {(route) => (
-                    <Line from={route.from} to={route.to} stroke="#3b82f6" stroke-width={1.5} stroke-dasharray="4 4" stroke-linecap="round" class="sea-route" />
+                    <Line from={route.from} to={route.to} stroke="#3b82f6" stroke-width={1.5} stroke-dasharray="4 4" stroke-linecap="round" opacity={0.5} />
                 )}
             </For>
         </g>

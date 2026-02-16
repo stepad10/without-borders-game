@@ -32,7 +32,7 @@ export function MapTokens(props: MapTokensProps) {
                 {/* City Label - Conditional */}
                 <Show when={gameStore.settings.mapStyle === "codes"}>
                     <Marker coordinates={centroid()}>
-                        <text text-anchor="middle" y={2} class="map-token-label">
+                        <text text-anchor="middle" y={2} class="font-sans font-bold text-[0.5em] fill-[#333] text-shadow:0px_0px_2px_white">
                             {geoId()}
                         </text>
                     </Marker>

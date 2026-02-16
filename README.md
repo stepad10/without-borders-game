@@ -1,5 +1,5 @@
-# Bez Hranic - helper app
+# Without Borders Game
 
-An app for easier playing of the board game Bez Hranic.
+Digital version of the board game "Bez Hranic".
 
 https://www.zatrolene-hry.cz/spolecenska-hra/bez-hranic-1871/
