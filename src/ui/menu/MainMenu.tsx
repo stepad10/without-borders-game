@@ -2,19 +2,11 @@ import { createSignal, For, JSX } from "solid-js";
 import { gameStore, dispatch } from "../../store/gameStore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Switch, SwitchControl, SwitchThumb } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
 export function MainMenu() {
     const [playerCount, setPlayerCount] = createSignal<number>(2);
     const [activeDescription, setActiveDescription] = createSignal<string | null>(null);
-
-    const toggleTravelCosts = () => {
-        dispatch({
-            type: "UPDATE_SETTINGS",
-            payload: { showTravelCosts: !gameStore.settings.showTravelCosts },
-        });
-    };
 
     const updateMapStyle = (style: "blank" | "codes") => {
         dispatch({ type: "UPDATE_SETTINGS", payload: { mapStyle: style } });
@@ -78,15 +70,6 @@ export function MainMenu() {
                     {/* Settings Section */}
                     <div class="space-y-4">
                         <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500">Settings</h3>
-
-                        {/* Travel Costs Toggle */}
-                        <SettingRow label="Show Travel Costs" description="Display the cost of moving between countries on the map lines.">
-                            <Switch checked={gameStore.settings.showTravelCosts} onChange={toggleTravelCosts}>
-                                <SwitchControl>
-                                    <SwitchThumb />
-                                </SwitchControl>
-                            </Switch>
-                        </SettingRow>
 
                         {/* Map Style Selector */}
                         <SettingRow label="Map Labels" description="Choose 'Blank' for a cleaner look or 'Codes' to see country abbreviations.">

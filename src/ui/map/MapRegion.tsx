@@ -1,13 +1,11 @@
 import { Geography } from "solidjs-simple-maps";
 import { Feature } from "geojson";
 import { gameStore, dispatch } from "../../store/gameStore";
-import { findShortestPath, calculateJourneyCost, JourneyCost } from "../../game-core/pathfinding";
-import { EUROPE_GRAPH } from "../../data/europeGraph";
+
 import { createMemo, createSignal } from "solid-js";
 
 interface MapRegionProps {
     geo: Feature;
-    onHoverCost: (cost: JourneyCost | null) => void;
 }
 
 export function MapRegion(props: MapRegionProps) {
@@ -36,18 +34,10 @@ export function MapRegion(props: MapRegionProps) {
 
     const handleMouseEnter = () => {
         setIsHovered(true);
-        if (isOffer() && gameStore.startingCountry) {
-            const path = findShortestPath(gameStore.startingCountry, geoId(), EUROPE_GRAPH);
-            const cost = calculateJourneyCost(path, EUROPE_GRAPH);
-            props.onHoverCost(cost);
-        } else {
-            props.onHoverCost(null);
-        }
     };
 
     const handleMouseLeave = () => {
         setIsHovered(false);
-        props.onHoverCost(null);
     };
 
     // Style logic using createMemo for reactivity based on derived signals

@@ -27,7 +27,6 @@ describe("Game Rules: Stacking Penalty", () => {
             placements: [],
             currentSelections: {},
             settings: {
-                showTravelCosts: true,
                 mapStyle: "blank",
                 map: "europe",
                 stackingRule: "ordered",
@@ -255,13 +254,6 @@ describe("Coverage & Edge Cases", () => {
                 dispatch: (action: GameAction) => dispatch(action),
             }),
         );
-    });
-
-    it("gameStore.dispatch property should call dispatch", () => {
-        // Line 13: dispatch: (action: GameAction) => dispatch(action)
-        // We test this by using the store property
-        gameStore.dispatch({ type: "UPDATE_SETTINGS", payload: { showTravelCosts: false } });
-        expect(gameStore.settings.showTravelCosts).toBe(false);
     });
 
     it("reducer: should handle ENTER_SETUP", () => {

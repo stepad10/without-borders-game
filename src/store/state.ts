@@ -17,7 +17,6 @@ export interface RoundSummary {
 
 export interface GameStore extends GameState {
     settings: {
-        showTravelCosts: boolean;
         mapStyle: "blank" | "codes";
         map: "europe";
         stackingRule: "ordered" | "none";
@@ -46,7 +45,6 @@ export const INITIAL_STATE: Omit<GameStore, "dispatch"> = {
     discard: [],
     currentSelections: {},
     settings: {
-        showTravelCosts: true,
         mapStyle: "blank",
         map: "europe",
         stackingRule: "none", // Default: No stacking penalties (Pass 'n Play friendly)

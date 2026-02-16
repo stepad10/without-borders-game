@@ -1,5 +1,5 @@
-import { createSignal, Show, For } from "solid-js";
-import { JourneyCost } from "../../game-core/pathfinding";
+import { Show, For } from "solid-js";
+
 import { ComposableMap, Geographies, ZoomableGroup, createCoordinates } from "solidjs-simple-maps";
 import { Feature } from "geojson";
 import europeTopo from "../../assets/europe.json";
@@ -14,9 +14,6 @@ import { PlayerPanel } from "../game/PlayerPanel";
 const geoUrl = europeTopo;
 
 function GeoMap() {
-    // Hover state for cost preview
-    const [hoveredCost, setHoveredCost] = createSignal<JourneyCost | null>(null);
-
     return (
         <div class="relative h-full w-full overflow-hidden">
             {/* UI Overlay Layer - Pass events through where needed */}
@@ -56,17 +53,6 @@ function GeoMap() {
                 }
             >
                 <div class="relative h-full w-full overflow-hidden bg-[#f0f8ff]">
-                    {/* Hover Tooltip */}
-                    <Show when={hoveredCost() && gameStore.settings.showTravelCosts}>
-                        <div class="pointer-events-none absolute top-5 left-1/2 z-[110] mt-20 -translate-x-1/2 rounded bg-black/80 px-4 py-2 text-center text-white">
-                            <div class="text-lg font-bold">Cost: {hoveredCost()?.total} €</div>
-                            <div class="text-sm opacity-80">
-                                {(hoveredCost()?.breakdown.borders || 0) / 10} Borders |{" "}
-                                {(hoveredCost()?.breakdown.neighbors || 0) > 0 ? "Neighbor Penalty" : "No Neighbors"}
-                            </div>
-                        </div>
-                    </Show>
-
                     <ComposableMap projection="geoMercator" projectionConfig={{ scale: 700, center: createCoordinates(15, 50) }} class="w-full h-full">
                         <ZoomableGroup center={createCoordinates(15, 50)} zoom={1} minZoom={0.5} maxZoom={4}>
                             <Geographies geography={geoUrl}>
@@ -75,7 +61,7 @@ function GeoMap() {
                                         {/* Sea Routes Layer (Underneath Countries) */}
                                         <SeaRoutes geographies={geographies} />
 
-                                        <For each={geographies}>{(geo) => <MapRegion geo={geo} onHoverCost={setHoveredCost} />}</For>
+                                        <For each={geographies}>{(geo) => <MapRegion geo={geo} />}</For>
 
                                         {/* Player Paths */}
                                         <PlayerPaths geographies={geographies} />

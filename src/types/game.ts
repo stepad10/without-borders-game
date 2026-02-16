@@ -67,6 +67,6 @@ export type GameAction =
     | { type: "PLACE_TOKEN"; payload: { playerId: PlayerId; countryId: CountryId | "SPACE_40" } }
     | { type: "RESOLVE_ROUND" } // Triggers evaluation logic
     | { type: "UPDATE_MONEY"; payload: { playerId: PlayerId; amount: number; operation: "add" | "subtract" } }
-    | { type: "UPDATE_SETTINGS"; payload: Partial<{ showTravelCosts: boolean; mapStyle: "blank" | "codes"; map: "europe"; stackingRule: "ordered" | "none" }> }
+    | { type: "UPDATE_SETTINGS"; payload: Partial<{ mapStyle: "blank" | "codes"; map: "europe"; stackingRule: "ordered" | "none" }> }
     | { type: "SET_ACTIVE_PLAYER"; payload: string }
     | { type: "SET_HIGHLIGHTED_PLAYER"; payload: string | null };
