@@ -1,6 +1,7 @@
 import { Geography } from "solidjs-simple-maps";
 import { Feature } from "geojson";
 import { gameStore, dispatch } from "../../store/gameStore";
+import { onlineSession } from "../../store/onlineSessionStore";
 
 import { createMemo, createSignal } from "solid-js";
 
@@ -23,11 +24,12 @@ export function MapRegion(props: MapRegionProps) {
 
         // Use accessor value
         if (isOffer()) {
-            if (!gameStore.activePlayerId) return;
+            const myPlayerId = onlineSession.playerId;
+            if (!myPlayerId || !gameStore.players[myPlayerId]) return;
 
             dispatch({
                 type: "PLACE_TOKEN",
-                payload: { playerId: gameStore.activePlayerId, countryId: geoId() },
+                payload: { playerId: myPlayerId, countryId: geoId() },
             });
         }
     };

@@ -36,9 +36,9 @@ export const OnlineGameService = {
             // Set up cleanup on disconnect
             FirebaseService.setupDisconnectCleanup(roomId);
 
-            // Join locally
-            this.subscribeToRoom(roomId);
+            // Join locally first so session state is correct before subscribing
             joinSession(roomId, playerId, true);
+            this.subscribeToRoom(roomId);
 
             return roomId;
         } catch (error) {
@@ -58,8 +58,8 @@ export const OnlineGameService = {
             isHost: false,
         });
 
-        this.subscribeToRoom(roomId);
         joinSession(roomId, playerId, false);
+        this.subscribeToRoom(roomId);
         return true;
     },
 
@@ -125,7 +125,15 @@ export const OnlineGameService = {
             Object.entries(actionsData).forEach(([key, actionWrapper]) => {
                 // Execute action locally (which updates gameStore)
                 // Use applyAction to prevent recursion
-                const action = actionWrapper as GameAction;
+                const storedAction = actionWrapper as { type: string; payload?: unknown; timestamp: number };
+                const action = storedAction as unknown as GameAction;
+
+                // If it's a PLACE_TOKEN sent by a guest, explicitly pass down the network timestamp
+                // so the reducer doesn't generate a new one, breaking sync parity.
+                if (action.type === "PLACE_TOKEN" && storedAction.timestamp) {
+                    action.payload.timestamp = storedAction.timestamp;
+                }
+
                 applyAction(action);
 
                 // Remove from queue

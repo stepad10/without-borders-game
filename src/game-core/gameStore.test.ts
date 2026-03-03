@@ -186,11 +186,19 @@ describe("Game Store Logic", () => {
 
         dispatch({ type: "RESOLVE_ROUND" });
 
-        const endState = gameStore;
-        expect(endState.offer).toHaveLength(0);
-        expect(endState.startingCountry).toBeNull();
-        expect(endState.discard).toHaveLength(cardsOnBoard);
+        let endState = gameStore;
+        // Board state is preserved during ROUND_END
+        expect(endState.offer).toHaveLength(7);
+        expect(endState.startingCountry).not.toBeNull();
+        expect(endState.discard).toHaveLength(0);
         expect(endState.phase).toBe("ROUND_END");
+
+        // Now deal next round and verify cleanup
+        dispatch({ type: "DEAL_ROUND", payload: { round: 2 } });
+        endState = gameStore;
+
+        expect(endState.discard).toHaveLength(cardsOnBoard);
+        expect(endState.phase).toBe("TRAVEL_PLANNING");
     });
 
     it("should handle logic for Rounds 5-6 (Start -> Selection -> Dest) scoring", () => {
@@ -242,7 +250,8 @@ describe("Game Store Logic", () => {
         expect(state.players["p1"].money).toBe(80);
 
         // Check transition to GAME_END
-        expect(state.phase).toBe("GAME_END");
+        dispatch({ type: "END_GAME" });
+        expect(gameStore.phase).toBe("GAME_END");
     });
 });
 
@@ -256,24 +265,9 @@ describe("Coverage & Edge Cases", () => {
         );
     });
 
-    it("reducer: should handle ENTER_SETUP", () => {
-        dispatch({ type: "ENTER_SETUP" });
-        expect(gameStore.phase).toBe("SETUP");
-    });
-
     it("reducer: should handle UPDATE_SETTINGS", () => {
         dispatch({ type: "UPDATE_SETTINGS", payload: { mapStyle: "codes" } });
         expect(gameStore.settings.mapStyle).toBe("codes");
-    });
-
-    it("reducer: should handle SET_ACTIVE_PLAYER", () => {
-        dispatch({ type: "SET_ACTIVE_PLAYER", payload: "p99" });
-        expect(gameStore.activePlayerId).toBe("p99");
-    });
-
-    it("reducer: should handle SET_HIGHLIGHTED_PLAYER", () => {
-        dispatch({ type: "SET_HIGHLIGHTED_PLAYER", payload: "p88" });
-        expect(gameStore.highlightedPlayerId).toBe("p88");
     });
 
     it("reducer: PLACE_TOKEN should toggle OFF if already selected (Line 270)", () => {
@@ -314,7 +308,7 @@ describe("Coverage & Edge Cases", () => {
         expect(gameStore.players.p1.money).toBe(300);
     });
 
-    it("reducer: RESOLVE_ROUND should warn and no-op if players not ready", () => {
+    it("reducer: RESOLVE_ROUND should auto-select and proceed if players not ready", () => {
         dispatch({ type: "START_GAME", payload: { players: [{ id: "p1", name: "P1", isHost: true }] } });
         dispatch({ type: "DEAL_ROUND", payload: { round: 1 } }); // requires 1 selection
 
@@ -323,7 +317,10 @@ describe("Coverage & Edge Cases", () => {
 
         dispatch({ type: "RESOLVE_ROUND" });
 
-        // Phase should NOT change
-        expect(gameStore.phase).toBe("TRAVEL_PLANNING");
+        // Phase SHOULD change because of Auto-Select Defaults Logic
+        expect(gameStore.phase).toBe("ROUND_END");
+        // Ensure an auto-selection was made (SPACE_40 = 40 cost) and round ended cleanly
+        expect(gameStore.players.p1.money).toBe(60); // 100 - 40
+        expect(gameStore.currentSelections.p1).toBeUndefined(); // Selections are cleared for next round
     });
 });

@@ -1,6 +1,7 @@
 import { createSignal, createMemo, Show, For } from "solid-js";
 import { onlineSession } from "../../store/onlineSessionStore";
 import { gameStore, dispatch } from "../../store/gameStore";
+import { hoveredPlayerId, setHoveredPlayerId } from "../../store/uiStore";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { X, ChevronUp, ChevronDown } from "lucide-solid";
@@ -25,8 +26,15 @@ export function GameSidebar() {
                 return "Select TWO countries. Plan a route: Start -> Choice 1 -> Choice 2 -> Destination (Red). Pass through both chosen countries.";
             case "ROUND_END":
                 return "Round complete! Review the journey costs and click 'Next Round' to continue.";
-            case "GAME_END":
-                return "Game Over! Check the winner.";
+            case "GAME_END": {
+                const players = Object.values(gameStore.players);
+                if (players.length === 0) return "Game Over!";
+                const winner = players.reduce((prev, current) => (prev.money > current.money ? prev : current));
+                if (winner.id === onlineSession.playerId) {
+                    return `Victory! You won the game with ${winner.money}€!`;
+                }
+                return `Game Over! ${winner.name} won the game with ${winner.money}€!`;
+            }
             default:
                 return "Welcome to Without Borders!";
         }
@@ -98,9 +106,15 @@ export function GameSidebar() {
                             >
                                 <Button
                                     class="w-full bg-amber-500 hover:bg-amber-600"
-                                    onClick={() => dispatch({ type: "DEAL_ROUND", payload: { round: gameStore.round + 1 } })}
+                                    onClick={() => {
+                                        if (gameStore.round >= 7) {
+                                            dispatch({ type: "END_GAME" });
+                                        } else {
+                                            dispatch({ type: "DEAL_ROUND", payload: { round: gameStore.round + 1 } });
+                                        }
+                                    }}
                                 >
-                                    Next Round
+                                    {gameStore.round >= 7 ? "Finish Game" : "Next Round"}
                                 </Button>
                             </Show>
                         </Show>
@@ -177,15 +191,17 @@ function HistoryLog() {
                                         const pName = gameStore.players[pid]?.name || pid;
                                         const pColor = gameStore.players[pid]?.color || "#333";
                                         const path = pVal.path;
-                                        const isHighlighted = () => gameStore.highlightedPlayerId === pid;
+                                        const isHighlighted = () => hoveredPlayerId() === pid;
 
                                         return (
                                             <div
                                                 class={cn(
-                                                    "border-l-4 py-1 pl-2 pr-2 transition-colors hover:bg-muted/50 rounded-r-md",
-                                                    isHighlighted() ? "bg-muted" : "bg-transparent",
+                                                    "border-l-4 py-1 pl-2 pr-2 transition-colors hover:bg-muted/50 rounded-r-md cursor-pointer",
+                                                    isHighlighted() ? "bg-muted shadow-sm brightness-110" : "bg-transparent",
                                                 )}
                                                 style={{ "border-color": pColor }}
+                                                onMouseEnter={() => setHoveredPlayerId(pid)}
+                                                onMouseLeave={() => setHoveredPlayerId(null)}
                                             >
                                                 <div class="font-medium text-foreground">{pName}</div>
                                                 <Show when={path && path.length > 0}>

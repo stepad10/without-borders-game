@@ -39,7 +39,6 @@ function handleStartGame(state: GameStore, payload: { players: { id: string; nam
             }),
             {} as Record<string, Player>,
         ),
-        activePlayerId: roomPlayers[0].id, // Auto-select first player
         placements: [],
         offer: [],
         startingCountry: null,
@@ -55,6 +54,12 @@ function handleDealRound(state: GameStore, payload: { round: number }): Partial<
     const { round } = payload;
     let currentDeck = [...state.deck];
     let currentDiscard = [...state.discard];
+
+    // Move PREVIOUS round's cards to discard NOW (preserving them during ROUND_END visually)
+    const usedCards: CountryId[] = [...state.offer];
+    if (state.startingCountry) usedCards.push(state.startingCountry);
+    if (state.destinationCountry) usedCards.push(state.destinationCountry);
+    currentDiscard = [...currentDiscard, ...usedCards];
 
     const drawCard = (): CountryId | undefined => {
         if (currentDeck.length === 0) {
@@ -118,11 +123,6 @@ function handleDealRound(state: GameStore, payload: { round: number }): Partial<
 }
 
 function handleResolveRound(state: GameStore): Partial<GameStore> {
-    // Move all current board cards to discard
-    const usedCards: CountryId[] = [...state.offer];
-    if (state.startingCountry) usedCards.push(state.startingCountry);
-    if (state.destinationCountry) usedCards.push(state.destinationCountry);
-
     // Scoring Logic
     const updatedPlayers = { ...state.players };
     const selections = { ...state.currentSelections }; // Clone to mutate with defaults
@@ -248,7 +248,7 @@ function handleResolveRound(state: GameStore): Partial<GameStore> {
                 stackingPenalty,
                 space40Cost,
                 totalCost,
-                totalEarnings: isFinale ? roundEarnings : undefined,
+                ...(isFinale ? { totalEarnings: roundEarnings } : {}),
                 path: calculatedPath,
             };
 
@@ -265,24 +265,21 @@ function handleResolveRound(state: GameStore): Partial<GameStore> {
         });
     }
 
-    const nextRound = state.round + 1;
-    const nextPhase = nextRound > 7 ? "GAME_END" : "ROUND_END";
-
+    // ALWAYS progress to ROUND_END so we can review the turn.
+    // Transition to GAME_END is now manually triggered after reviewing Round 7 via "END_GAME" action.
     return {
         ...state,
-        phase: nextPhase,
+        phase: "ROUND_END",
         players: updatedPlayers,
-        offer: [],
-        startingCountry: null,
-        destinationCountry: null,
-        discard: [...state.discard, ...usedCards],
+        // specifically NOT resetting offer, startingCountry, or discard here
+        // to preserve visual board state during evaluation phase!
         currentSelections: {},
         roundHistory: [...state.roundHistory, currentRoundSummary],
     };
 }
 
-function handlePlaceToken(state: GameStore, payload: { playerId: string; countryId: CountryId }): Partial<GameStore> {
-    const { playerId, countryId } = payload;
+function handlePlaceToken(state: GameStore, payload: { playerId: string; countryId: CountryId; timestamp?: number }): Partial<GameStore> {
+    const { playerId, countryId, timestamp } = payload;
 
     // Limit selections based on round
     // Rounds 1-2: 1 selection
@@ -304,7 +301,7 @@ function handlePlaceToken(state: GameStore, payload: { playerId: string; country
     const currentPlayerPlacements = state.placements.filter((p) => p.playerId === playerId);
     const newPlacements = newSelections.map((cid) => {
         const existing = currentPlayerPlacements.find((p) => p.countryId === cid);
-        return existing ? existing : { playerId, countryId: cid, timestamp: Date.now() };
+        return existing ? existing : { playerId, countryId: cid, timestamp: timestamp || Date.now() };
     });
 
     return {
@@ -325,9 +322,6 @@ function handlePlaceToken(state: GameStore, payload: { playerId: string; country
 
 export function reducer(state: GameStore, action: GameAction): Partial<GameStore> {
     switch (action.type) {
-        case "ENTER_SETUP":
-            return { ...state, phase: "SETUP" };
-
         case "ENTER_LOBBY":
             return { ...state, phase: "LOBBY" }; // Payload (room code) is handled by onlineSessionStore
 
@@ -336,12 +330,6 @@ export function reducer(state: GameStore, action: GameAction): Partial<GameStore
                 ...state,
                 settings: { ...state.settings, ...action.payload },
             };
-
-        case "SET_ACTIVE_PLAYER":
-            return { ...state, activePlayerId: action.payload };
-
-        case "SET_HIGHLIGHTED_PLAYER":
-            return { ...state, highlightedPlayerId: action.payload };
 
         case "START_GAME":
             return handleStartGame(state, action.payload);
@@ -354,6 +342,9 @@ export function reducer(state: GameStore, action: GameAction): Partial<GameStore
 
         case "PLACE_TOKEN":
             return handlePlaceToken(state, action.payload);
+
+        case "END_GAME":
+            return { ...state, phase: "GAME_END" };
 
         default:
             return state;

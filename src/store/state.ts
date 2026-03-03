@@ -21,16 +21,8 @@ export interface GameStore extends GameState {
         map: "europe";
         stackingRule: "ordered" | "none";
     };
-    activePlayerId: string | null;
-    highlightedPlayerId: string | null; // For visualization
     roundHistory: RoundSummary[];
-    dispatch: (
-        action:
-            | GameAction
-            | { type: "UPDATE_SETTINGS"; payload: Partial<GameStore["settings"]> }
-            | { type: "SET_ACTIVE_PLAYER"; payload: string }
-            | { type: "SET_HIGHLIGHTED_PLAYER"; payload: string | null },
-    ) => void;
+    dispatch: (action: GameAction | { type: "UPDATE_SETTINGS"; payload: Partial<GameStore["settings"]> }) => void;
 }
 
 export const INITIAL_STATE: Omit<GameStore, "dispatch"> = {
@@ -47,9 +39,7 @@ export const INITIAL_STATE: Omit<GameStore, "dispatch"> = {
     settings: {
         mapStyle: "blank",
         map: "europe",
-        stackingRule: "none", // Default: No stacking penalties (Pass 'n Play friendly)
+        stackingRule: "none", // Default: No stacking penalties (Casual friendly)
     },
-    activePlayerId: null,
-    highlightedPlayerId: null,
     roundHistory: [],
 };

@@ -3,7 +3,6 @@ export type CountryId = string;
 
 export type RoundPhase =
     | "MENU" // Top level menu
-    | "SETUP" // Initial setup screen
     | "LOBBY" // Online Lobby
     | "DEALING"
     | "TRAVEL_PLANNING"
@@ -60,13 +59,11 @@ export interface GameState {
 
 // Discriminated Union for Actions - Reducer Pattern ready
 export type GameAction =
-    | { type: "ENTER_SETUP" }
     | { type: "ENTER_LOBBY"; payload: string }
     | { type: "START_GAME"; payload: { players: { id: string; name: string; isHost: boolean }[] } }
     | { type: "DEAL_ROUND"; payload: { round: number } } // Handles shuffling if needed, drawing 7+1 cards
-    | { type: "PLACE_TOKEN"; payload: { playerId: PlayerId; countryId: CountryId | "SPACE_40" } }
+    | { type: "PLACE_TOKEN"; payload: { playerId: PlayerId; countryId: CountryId | "SPACE_40"; timestamp?: number } }
     | { type: "RESOLVE_ROUND" } // Triggers evaluation logic
     | { type: "UPDATE_MONEY"; payload: { playerId: PlayerId; amount: number; operation: "add" | "subtract" } }
     | { type: "UPDATE_SETTINGS"; payload: Partial<{ mapStyle: "blank" | "codes"; map: "europe"; stackingRule: "ordered" | "none" }> }
-    | { type: "SET_ACTIVE_PLAYER"; payload: string }
-    | { type: "SET_HIGHLIGHTED_PLAYER"; payload: string | null };
+    | { type: "END_GAME" };

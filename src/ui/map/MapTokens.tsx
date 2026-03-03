@@ -4,6 +4,7 @@ import { Feature } from "geojson";
 import { EUROPE_GRAPH } from "../../data/europeGraph";
 import { gameStore } from "../../store/gameStore";
 import { createMemo, For, Show } from "solid-js";
+import { hoveredPlayerId } from "../../store/uiStore";
 
 interface MapTokensProps {
     geo: Feature;
@@ -47,9 +48,21 @@ export function MapTokens(props: MapTokensProps) {
                         const offsetY = () => -0.5 - idx() * 0.4;
                         const c = geoCentroid(props.geo); // raw coords
 
+                        const isHovered = () => hoveredPlayerId() === token.playerId;
+                        const isDimmed = () => hoveredPlayerId() !== null && !isHovered();
+
                         return (
                             <Marker coordinates={createCoordinates(c[0] + offsetX(), c[1] + offsetY())}>
-                                <circle r={3} fill={player()?.color || "black"} stroke="white" stroke-width={1} />
+                                <circle
+                                    r={isHovered() ? 5 : 3}
+                                    fill={player()?.color || "black"}
+                                    stroke="white"
+                                    stroke-width={isHovered() ? 1.5 : 1}
+                                    style={{
+                                        opacity: isDimmed() ? 0.3 : 1,
+                                        transition: "all 0.2s ease-in-out",
+                                    }}
+                                />
                             </Marker>
                         );
                     }}

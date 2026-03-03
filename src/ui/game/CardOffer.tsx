@@ -3,6 +3,7 @@ import { EUROPE_GRAPH } from "../../data/europeGraph";
 import { createMemo, For, Show } from "solid-js";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { onlineSession } from "../../store/onlineSessionStore";
 
 export function CardOffer() {
     // Helpers to get name from ID
@@ -29,23 +30,26 @@ export function CardOffer() {
                         {(countryId) => {
                             const isSpace40 = countryId === "SPACE_40";
                             // Reactive checking of selection
-                            const isSelected = () =>
-                                gameStore.activePlayerId && (gameStore.currentSelections[gameStore.activePlayerId] || []).includes(countryId);
+                            const isSelected = () => {
+                                const myId = onlineSession.playerId;
+                                return myId && (gameStore.currentSelections[myId] || []).includes(countryId);
+                            };
 
-                            // Find all players who selected this
-                            const selectingPlayers = createMemo(() =>
-                                Object.keys(gameStore.currentSelections)
-                                    .filter((pid) => gameStore.currentSelections[pid]?.includes(countryId))
-                                    .map((pid) => gameStore.players[pid]),
-                            );
+                            // Find all players who selected this and sort by placement timestamp
+                            const selectingPlayers = createMemo(() => {
+                                const placementsForCountry = gameStore.placements.filter((p) => p.countryId === countryId);
+                                const sortedPlacements = [...placementsForCountry].sort((a, b) => a.timestamp - b.timestamp);
+                                return sortedPlacements.map((p) => gameStore.players[p.playerId]);
+                            });
 
                             const handleCardClick = () => {
-                                if (gameStore.activePlayerId && gameStore.phase === "TRAVEL_PLANNING") {
-                                    dispatch({ type: "PLACE_TOKEN", payload: { playerId: gameStore.activePlayerId, countryId } });
+                                const myId = onlineSession.playerId;
+                                if (myId && gameStore.phase === "TRAVEL_PLANNING") {
+                                    dispatch({ type: "PLACE_TOKEN", payload: { playerId: myId, countryId } });
                                 }
                             };
 
-                            const isClickable = () => gameStore.activePlayerId && gameStore.phase === "TRAVEL_PLANNING";
+                            const isClickable = () => onlineSession.playerId && gameStore.phase === "TRAVEL_PLANNING";
 
                             return (
                                 <Card

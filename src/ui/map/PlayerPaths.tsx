@@ -4,6 +4,7 @@ import { geoCentroid, GeoPermissibleObjects } from "d3-geo";
 import { Feature } from "geojson";
 import { gameStore } from "../../store/gameStore";
 import { CountryId } from "../../types/game";
+import { hoveredPlayerId } from "../../store/uiStore";
 
 interface PlayerPathsProps {
     geographies: GeoPermissibleObjects[];
@@ -54,9 +55,16 @@ export function PlayerPaths(props: PlayerPathsProps) {
                         const end = countryCentroids[toId];
 
                         if (start && end) {
-                            const isHighlighted = gameStore.highlightedPlayerId === pid || gameStore.activePlayerId === pid;
-                            const opacity = isHighlighted ? 1 : 0.5;
-                            const width = isHighlighted ? 3 : 1.5;
+                            const isHighlighted = hoveredPlayerId() === pid;
+
+                            // If someone is hovered, dim everyone else. If no one hovered, normal visibility for all.
+                            let opacity = 0.8;
+                            let width = 2;
+
+                            if (hoveredPlayerId()) {
+                                opacity = isHighlighted ? 1 : 0.3;
+                                width = isHighlighted ? 3 : 1.5;
+                            }
 
                             result.push({
                                 from: start,
